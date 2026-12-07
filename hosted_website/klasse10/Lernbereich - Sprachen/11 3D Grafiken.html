@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>11 OpenSCAD Lernwerkstatt</title>
+    <style>
+:root {
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #172433;
+  background: #edf2f6;
+  color-scheme: light;
+  --border: #d7e1e9;
+  --muted: #46596c;
+  --accent: #145da0;
+  --mono: Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem 1.4rem; background: #fff; border-bottom: 1px solid var(--border); }
+.help { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); font-weight: 600; text-decoration: none; }
+.help:hover { text-decoration: underline; }
+.help span { display: grid; place-items: center; width: 1.15rem; height: 1.15rem; border: 1px solid currentColor; border-radius: 50%; font-size: .75rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.15rem; letter-spacing: -.025em; }
+h1 span { color: var(--muted); font-weight: 500; }
+main { display: flex; flex-direction: column; min-height: calc(100dvh - 54px); gap: .85rem; padding: .85rem 1.4rem 1.1rem; }
+.task, .panel { background: #fff; border: 1px solid var(--border); border-radius: .65rem; }
+.task { padding: .85rem 1rem; }
+.task h2 { margin: .25rem 0; font-size: clamp(1.15rem, 2vw, 1.4rem); }
+.task p { max-width: 90ch; color: var(--muted); }
+.task-header, .task-footer, .progress, .task nav { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.task-header, .task-footer { justify-content: space-between; }
+.task-footer { margin-top: .65rem; }
+.progress { color: var(--muted); font-size: .875rem; }
+#task-position { color: #172433; font-weight: 700; }
+progress { width: 6rem; height: .65rem; accent-color: var(--accent); }
+.task-kind { background: #e7f2fe; color: #194f81; border-radius: .35rem; padding: .15rem .5rem; font-size: .875rem; font-weight: 600; }
+.task-kind[data-complex="true"] { background: #f4eafe; color: #603388; }
+#task-steps { margin: .45rem 0; padding-left: 1.5rem; }
+#task-steps li { break-inside: avoid; padding: .1rem .25rem .1rem 0; }
+.step-check { display: inline-block; width: 1.15rem; color: #647689; }
+li[data-complete="true"] .step-check { color: #21784f; font-weight: 750; }
+#step-progress { color: var(--muted); font-size: .875rem; }
+.task code { font-family: var(--mono); font-size: .9em; }
+.task li code { background: #edf3fa; border-radius: .2rem; padding: .08rem .22rem; }
+.task details { margin-top: .35rem; }
+.task summary { width: fit-content; color: var(--accent); font-weight: 600; cursor: pointer; }
+.task details ul { margin: .35rem 0; }
+.task details pre { margin: .3rem 0; padding: .4rem .65rem; background: #f5f8fb; border-radius: .35rem; white-space: pre-wrap; }
+#task-extra, #storage-note { font-size: .9rem; }
+#storage-note { color: #a32025; }
+.reset-button { padding: .3rem .55rem; }
+@media (min-width: 960px) {
+  #task-steps { columns: 2; column-gap: 2.4rem; }
+}
+h2 { font-size: 1rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .85rem; flex: 1; }
+.panel { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.panel-header, .preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .65rem .85rem;
+}
+.panel-header { border-bottom: 1px solid var(--border); }
+.controls-hint, .preview-footer, .status { color: var(--muted); font-size: .875rem; }
+#editor { position: relative; flex: 1; min-height: 16rem; }
+#editor .cm-editor { position: absolute !important; inset: 0; }
+.cm-editor .cm-content, .cm-editor .cm-gutter { font: .9rem/1.6 var(--mono); }
+.cm-editor .cm-content { padding: .75rem 0; }
+.cm-editor .cm-gutters { background: #f5f8fb; color: #55687a; border-color: var(--border); }
+.cm-editor .cm-line { padding-inline: .65rem; }
+.compiler { padding: .75rem .85rem; border-top: 1px solid var(--border); }
+.compiler h3 { font-size: .875rem; margin-bottom: .25rem; }
+.actions, .status, .axes { display: flex; align-items: center; gap: .55rem; }
+.status { min-height: 2.3rem; }
+.status[data-error="true"] { color: #a32025; }
+button {
+  font: 600 .9rem/1.2 system-ui, sans-serif;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: #fff;
+  color: #172433;
+  cursor: pointer;
+  padding: .6rem .95rem;
+}
+#compile { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:hover:enabled { filter: brightness(.92); }
+button:disabled { opacity: .58; cursor: default; }
+:focus-visible { outline: 2px solid #2275ba; outline-offset: 2px; }
+.spinner { width: .9rem; height: .9rem; flex: 0 0 .9rem; border: 2px solid #bacbd9; border-top-color: var(--accent); border-radius: 50%; animation: spin .75s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+#log {
+  margin: 0;
+  padding: .55rem .65rem;
+  height: 6rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f5f8fb;
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  font: .82rem/1.45 var(--mono);
+}
+.viewport { position: relative; flex: 1; min-height: 22rem; background: #f0f5fa; }
+.viewport canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.viewport-message { position: absolute; z-index: 1; top: .8rem; left: .8rem; right: .8rem; padding: .6rem; background: #fff; border: 1px solid var(--border); border-radius: .35rem; }
+.preview-footer { border-top: 1px solid var(--border); }
+.axis-x { color: #a5323d; }
+.axis-y { color: #21784f; }
+.axis-z { color: #225ca8; }
+.axes { font: 700 .9rem var(--mono); }
+@media (max-width: 760px) {
+  main { padding-inline: .7rem; }
+  .masthead { padding-inline: .7rem; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .controls-hint { display: none; }
+}
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "@codemirror/commands": "https://esm.sh/@codemirror/commands@6.8.1?external=@codemirror/state,@codemirror/view,@codemirror/language",
+          "@codemirror/language": "https://esm.sh/@codemirror/language@6.11.0?external=@codemirror/state,@codemirror/view",
+          "@codemirror/state": "https://esm.sh/@codemirror/state@6.5.2",
+          "@codemirror/view": "https://esm.sh/@codemirror/view@6.36.5?external=@codemirror/state",
+          "three": "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/"
+        }
+      }
+    </script>
+  
+<style data-lernportal-navbar-style>
+.lp-navbar {
+    box-sizing: border-box !important;
+    width: min(1180px, calc(100% - 24px)) !important;
+    min-height: 48px !important;
+    margin: 10px auto 14px auto !important;
+    padding: 6px 8px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+
+    position: relative !important;
+    z-index: 2147483000 !important;
+
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid #dfe3e8 !important;
+    border-radius: 9px !important;
+    box-shadow: none !important;
+
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    color: #444a50 !important;
+}
+
+.lp-navbar,
+.lp-navbar * {
+    box-sizing: border-box !important;
+}
+
+.lp-navbar a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    margin: 0 !important;
+    padding: 7px 10px !important;
+
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+
+    color: #444a50 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+}
+
+.lp-navbar a:hover {
+    background: #f1f3f5 !important;
+    color: dodgerblue !important;
+}
+
+.lp-navbar .lp-home {
+    color: #777c82 !important;
+}
+
+@media (max-width: 700px) {
+    .lp-navbar {
+        width: calc(100% - 16px) !important;
+        margin: 8px auto 10px auto !important;
+    }
+}
+</style>
+
+</head>
+  <body>
+
+<nav class="lp-navbar" aria-label="Lernportal-Navigation">
+    <a class="lp-back" href="index.html">&larr; Zur&uuml;ck</a>
+    <a class="lp-home" href="../../index.html">Lernportal</a>
+</nav>
+
+    <header class="masthead">
+      <h1>OpenSCAD <span>Lernwerkstatt</span></h1>
+      <a class="help" href="https://openscad.org/cheatsheet/" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">?</span> Hilfe
+      </a>
+    </header>
+    <main>
+      <section class="task" aria-labelledby="task-title" aria-roledescription="Aufgabenkarussell">
+        <div class="task-header">
+          <div class="progress">
+            <span id="task-position"></span>
+            <progress id="course-progress" aria-label="Abgeschlossene Aufgaben"></progress>
+            <span id="completion-count"></span>
+          </div>
+          <span id="task-kind" class="task-kind"></span>
+        </div>
+        <h2 id="task-title" tabindex="-1"></h2>
+        <p id="task-intro"></p>
+        <ol id="task-steps"></ol>
+        <p id="task-extra" hidden></p>
+        <details id="task-hints" hidden>
+          <summary>Hinweise</summary>
+          <ul id="hint-list"></ul>
+          <pre id="hint-example" hidden><code></code></pre>
+        </details>
+        <div class="task-footer">
+          <span id="step-progress" aria-live="polite"></span>
+          <nav aria-label="Aufgabennavigation">
+            <button id="previous-task" type="button">Zurück</button>
+            <button id="next-task" type="button">Weiter</button>
+          </nav>
+        </div>
+        <p id="storage-note" role="status" hidden></p>
+      </section>
+      <div class="workspace">
+        <section class="panel source" aria-labelledby="editor-title">
+          <div class="panel-header">
+            <h2 id="editor-title">Codeeditor</h2>
+            <button id="reset-code" class="reset-button" type="button">Code zurücksetzen</button>
+          </div>
+          <div id="editor"></div>
+          <div class="compiler">
+            <div class="actions">
+              <button id="compile" type="button" disabled>Compile</button>
+              <button id="export" type="button" disabled>Export</button>
+            </div>
+            <div class="status" role="status" aria-label="Compilerstatus">
+              <span id="spinner" class="spinner" hidden></span>
+              <span id="status">Anwendung wird geladen …</span>
+            </div>
+            <h3 id="log-title">Compiler-Ausgabe</h3>
+            <pre id="log" tabindex="0" aria-labelledby="log-title"></pre>
+          </div>
+        </section>
+        <section class="panel preview" aria-labelledby="preview-title">
+          <div class="panel-header">
+            <h2 id="preview-title">3D-Ansicht</h2>
+            <span class="controls-hint">Linke Maustaste · Drehen / Rechts · Verschieben / Rad · Zoom</span>
+          </div>
+          <div id="viewport" class="viewport">
+            <p id="viewport-message" class="viewport-message" hidden></p>
+          </div>
+          <div class="preview-footer">
+            <div class="axes" aria-label="Achsenfarben">
+              <span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span>
+            </div>
+            <span id="model-info"></span>
+          </div>
+        </section>
+      </div>
+    </main>
+    <noscript>Diese Lernumgebung benötigt JavaScript.</noscript>
+    <script id="worker-source" type="text/plain">
+// openscad-wasm-prebuilt bundles the WASM binary in its ES module.
+import { createOpenSCAD } from 'https://cdn.jsdelivr.net/npm/openscad-wasm-prebuilt@1.2.0/dist/openscad.js';
+
+const input = '/modell.scad';
+const output = '/modell.stl';
+const svgOutput = '/modell.svg';
+
+async function newInstance(log) {
+  const print = line => {
+    const message = String(line);
+    if (message.trim() !== "Could not initialize localization (application path is '/').") {
+      log.push(message);
+    }
+  };
+  const engine = await createOpenSCAD({ noInitialRun: true, print, printErr: print });
+  return engine.getInstance();
+}
+
+function render(instance, source, outputFile, options = []) {
+  instance.FS.writeFile(input, source);
+  try {
+    return instance.callMain([input, ...options, '-o', outputFile]);
+  } catch (error) {
+    if (typeof error?.status === 'number') return error.status;
+    throw error;
+  }
+}
+
+self.onmessage = async ({ data: source }) => {
+  let log = [];
+  let phase = 'init';
+  try {
+    // A fresh instance isolates CLI exit state and the virtual filesystem.
+    const instance = await newInstance(log);
+    const { FS } = instance;
+    phase = 'compile';
+    self.postMessage({ type: 'ready' });
+    const exitCode = render(instance, source, output, ['--export-format=binstl']);
+    if (log.some(line => /top level object is not a 3D object/i.test(line))) {
+      // OpenSCAD exports the actual 2D contours. The editor source stays untouched.
+      log = [];
+      const svgInstance = await newInstance(log);
+      if (render(svgInstance, source, svgOutput) || log.some(line => /^ERROR:/m.test(line))) {
+        throw new Error('Die 2D-Geometrie konnte nicht ausgegeben werden.');
+      }
+      const svg = svgInstance.FS.readFile(svgOutput, { encoding: 'utf8' });
+      self.postMessage({ type: 'planar', svg, log });
+      return;
+    }
+    if (exitCode || log.some(line => /^ERROR:/m.test(line))) {
+      throw new Error('OpenSCAD konnte den Code nicht kompilieren.');
+    }
+    let bytes;
+    try {
+      bytes = FS.readFile(output);
+    } catch {
+      throw new Error('Kein STL erzeugt. Der Code muss einen nichtleeren 3D-Körper ergeben.');
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const triangles = bytes.byteLength >= 84 ? view.getUint32(80, true) : 0;
+    if (!triangles || 84 + triangles * 50 !== bytes.byteLength) {
+      throw new Error('OpenSCAD hat kein gültiges binäres STL mit Dreiecken erzeugt.');
+    }
+    const stl = bytes.slice().buffer;
+    self.postMessage({ type: 'model', stl, triangles, log }, [stl]);
+  } catch (error) {
+    self.postMessage({
+      type: 'error',
+      message: phase === 'init' ? 'OpenSCAD-WASM konnte nicht gestartet werden.' : 'Kompilierung fehlgeschlagen.',
+      log: [...log, String(error.message ?? error)],
+    });
+  }
+};
+</script>
+    <script type="module">
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultHighlightStyle, indentUnit, StreamLanguage, syntaxHighlighting } from '@codemirror/language';
+import { EditorState } from '@codemirror/state';
+import { EditorView, keymap, lineNumbers } from '@codemirror/view';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+
+// src/tasks.js
+// IDs bleiben beim Umsortieren gleich, damit gespeicherte Entwürfe erhalten bleiben.
+const tasks = [
+  {
+    id: 'erstes-modell',
+    title: 'Dein erstes 3D-Modell',
+    goals: 'Kompilieren, Variablen und Parameter',
+    startCode: `groesse = 10;
+
+cube(groesse);`,
+    steps: [
+      'Drücke auf „Compile“.',
+      'Drehe das entstandene Modell mit der Maus.',
+      'Ändere den Wert der Variable `groesse` auf 20.',
+      'Kompiliere erneut.',
+      'Experimentiere mit weiteren Werten.',
+      'Erzeuge einen Quader, der 30 Einheiten lang, 10 Einheiten breit und 5 Einheiten hoch ist.',
+    ],
+    hints: ['Suche im Cheat Sheet nach `cube()`. Drei Maße kannst du als Liste in eckigen Klammern übergeben.'],
+  },
+  {
+    id: 'koerper-im-raum',
+    title: 'Körper im Raum',
+    goals: 'Koordinaten, Translation und Grundkörper',
+    startCode: `translate([0, 0, 0])
+    sphere(r = 5);`,
+    steps: [
+      'Kompiliere den Code.',
+      'Verändere nacheinander die drei Werte innerhalb von `translate()`.',
+      'Beobachte, in welche Richtung sich die Kugel bewegt.',
+      'Verschiebe den Mittelpunkt der Kugel an die Position (20, 10, 5).',
+      'Ersetze die Kugel durch einen Würfel mit einer Kantenlänge von 10 Einheiten.',
+      'Ergänze einen weiteren Körper an einer anderen Position.',
+    ],
+    hints: ['Die drei Werte in `translate([x, y, z])` gehören zu den drei farbigen Achsen.'],
+  },
+  {
+    id: 'boolesche-operationen',
+    title: 'Körper miteinander kombinieren',
+    goals: 'Boolesche Operationen',
+    startCode: `union() {
+    cube(20, center = true);
+
+    translate([0, 0, 8])
+        sphere(r = 12);
+}`,
+    steps: [
+      'Kompiliere den Code.',
+      'Ersetze `union()` durch `intersection()`.',
+      'Beschreibe, welcher Teil der beiden Körper übrig bleibt.',
+      'Ersetze `intersection()` durch `difference()`.',
+      'Vertausche die Reihenfolge der beiden Körper innerhalb von `difference()`.',
+      'Konstruiere einen Würfel mit einem zylindrischen Loch, das vollständig durch den Würfel verläuft.',
+    ],
+    hints: ['Überlege, welcher Körper in `difference()` zuerst stehen muss. Der Zylinder sollte auf beiden Seiten des Würfels herausragen.'],
+  },
+  {
+    id: 'polygone',
+    title: 'Zeichnen mit Koordinaten',
+    goals: 'Zweidimensionale Formen und Polygone',
+    startCode: `polygon(points = [
+    [0, 0],
+    [20, 0],
+    [10, 15]
+]);`,
+    steps: [
+      'Kompiliere den Code.',
+      'Untersuche den Zusammenhang zwischen den Koordinaten und der entstandenen Form.',
+      'Verändere die Position einzelner Eckpunkte.',
+      'Ergänze einen vierten Eckpunkt.',
+      'Zeichne den Umriss eines Hauses mit einem spitzen Dach.',
+      'Entwirf ein eigenes Polygon mit mindestens sechs Eckpunkten.',
+    ],
+    hints: ['Die Liste enthält Punkte der Form `[x, y]`. Gehe beim Eintragen einmal am Rand deiner Form entlang und vermeide sich kreuzende Kanten.'],
+  },
+  {
+    id: 'extrusion',
+    title: 'Von 2D zu 3D',
+    goals: 'Lineare Extrusion und Rotationsextrusion',
+    startCode: `linear_extrude(height = 5)
+    polygon(points = [
+        [0, 0],
+        [20, 0],
+        [20, 10],
+        [10, 20],
+        [0, 10]
+    ]);`,
+    steps: [
+      'Kompiliere den Code.',
+      'Verändere die Extrusionshöhe.',
+      'Recherchiere mithilfe des Cheat Sheets die Parameter `twist` und `scale`.',
+      'Experimentiere mit beiden Parametern.',
+      'Probiere das kurze Beispiel zu `rotate_extrude()` in den Hinweisen aus. Verändere den Abstand des Kreises zur Drehachse.',
+      'Erzeuge einen eigenen dreidimensionalen Körper auf Grundlage eines zweidimensionalen Polygons.',
+    ],
+    hints: [
+      '`linear_extrude()` zieht eine Fläche entlang der Z-Achse in die Höhe. `rotate_extrude()` dreht einen Querschnitt um die Z-Achse. Der X-Abstand im Querschnitt gibt den Radius an, die Y-Koordinate die spätere Höhe.',
+    ],
+    example: `rotate_extrude()
+    translate([8, 0])
+        circle(r = 2);`,
+  },
+  {
+    id: 'zahnrad',
+    title: 'Technische Konstruktion – Zahnrad',
+    complex: true,
+    intro: 'Konstruiere ein vereinfachtes Zahnrad. Für diese Aufgabe genügt eine frei gewählte Zahnform.',
+    startCode: `zaehne = 12;
+
+// Beginne mit dem Grundkörper.`,
+    steps: [
+      'Der Grundkörper hat 40 mm Durchmesser und 5 mm Höhe.',
+      'Verteile 12 Zähne gleichmäßig um den Grundkörper.',
+      'Das zentrale Achsenloch hat 8 mm Durchmesser.',
+      'Die Anzahl der Zähne lässt sich über eine Variable verändern.',
+      'Alle Zähne sind mit dem Grundkörper verbunden.',
+    ],
+    hints: [
+      'Verwende einen Zylinder als Grundkörper und konstruiere zunächst einen einzelnen Zahn.',
+      'Positioniere den Zahn mit `rotate()` und `translate()`.',
+      'Untersuche eine `for`-Schleife. Wie groß ist der Winkelabstand zwischen den Zähnen?',
+      'Verwende `difference()` für das Achsenloch.',
+    ],
+  },
+  {
+    id: 'cocktailglas',
+    title: 'Kreative Konstruktion – Cocktailglas',
+    complex: true,
+    intro: 'Entwirf ein individuelles Cocktailglas.',
+    startCode: '// Skizziere zuerst einen seitlichen Querschnitt.',
+    steps: [
+      'Das Glas besitzt einen Fuß, einen Stiel und einen Trinkbereich.',
+      'Der Trinkbereich ist oben geöffnet und innen hohl.',
+      'Alle Bestandteile sind miteinander verbunden.',
+      'Das Glas besitzt eine sinnvolle Wandstärke.',
+      'Gestalte die äußere Form individuell.',
+    ],
+    hints: [
+      'Zeichne zunächst den seitlichen Querschnitt des Glases. Mit `rotate_extrude()` entsteht daraus eine rotationssymmetrische Form.',
+      'Du kannst auch Zylinder und `difference()` kombinieren.',
+      'Experimentiere mit unterschiedlichen Radien und Höhen.',
+    ],
+    extra: 'Entwirf eine dekorative Verzierung für dein Glas.',
+  },
+  {
+    id: 'schluesselanhaenger',
+    title: 'Freie Konstruktion – Individueller Schlüsselanhänger',
+    complex: true,
+    intro: 'Entwirf einen Anhänger in Form eines Tieres, eines Drachen, eines Sterns oder eines eigenen Symbols.',
+    startCode: `dicke = 4;
+
+// Zeichne den Umriss deines Symbols.`,
+    steps: [
+      'Erstelle die Grundform aus mindestens einem selbst definierten Polygon.',
+      'Das Polygon besitzt mindestens acht Eckpunkte.',
+      'Extrudiere die Grundform mit `linear_extrude()`.',
+      'Plane ein vollständig durchgehendes Loch für den Schlüsselring.',
+      'Erzeuge das Loch mit `difference()`.',
+      'Ergänze mindestens ein erhabenes oder vertieftes Gestaltungselement.',
+      'Der Anhänger ist zwischen 3 und 5 mm hoch.',
+      'Exportiere das fertige Modell als STL-Datei.',
+    ],
+    extra: 'Mache die Größe oder Dicke über eine Variable veränderbar.',
+  },
+];
+
+// src/checks.js
+// These checks evaluate course milestones, not arbitrary OpenSCAD equivalence.
+const close = (a, b) => Math.abs(a - b) < 0.06;
+const dimensionsAre = (actual, expected) => actual.every((value, i) => close(value, expected[i]));
+const holeTasks = new Set(['boolesche-operationen', 'schluesselanhaenger']);
+
+function measure(stl, taskId) {
+  const data = new DataView(stl);
+  const faces = data.getUint32(80, true);
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (let face = 0; face < faces; face++) {
+    for (let vertex = 0; vertex < 3; vertex++) {
+      for (let axis = 0; axis < 3; axis++) {
+        const value = data.getFloat32(96 + face * 50 + vertex * 12 + axis * 4, true);
+        min[axis] = Math.min(min[axis], value);
+        max[axis] = Math.max(max[axis], value);
+      }
+    }
+  }
+  const result = {
+    size: max.map((value, i) => value - min[i]),
+    center: max.map((value, i) => (value + min[i]) / 2),
+    faces,
+  };
+  if (holeTasks.has(taskId) || ['zahnrad', 'cocktailglas'].includes(taskId)) {
+    Object.assign(result, inspectSolid(data, faces, result, max, taskId));
+  }
+  return result;
+}
+
+function inspectSolid(view, faces, bounds, max, taskId) {
+  const vertices = new Map();
+  const parent = [];
+  const edges = new Set();
+  const up = [];
+  const across = [];
+  const [x, y] = bounds.center;
+  const rim = max[2] - Math.min(0.25, bounds.size[2] * 0.02);
+  const readVertex = (face, vertex) => [0, 1, 2].map(axis =>
+    view.getFloat32(96 + face * 50 + vertex * 12 + axis * 4, true));
+
+  function root(index) {
+    while (parent[index] !== index) {
+      parent[index] = parent[parent[index]];
+      index = parent[index];
+    }
+    return index;
+  }
+
+  function rayHit(points, axis, p, q) {
+    const u = (axis + 1) % 3;
+    const v = (axis + 2) % 3;
+    const [a, b, c] = points;
+    const det = (b[u] - a[u]) * (c[v] - a[v]) - (c[u] - a[u]) * (b[v] - a[v]);
+    if (Math.abs(det) < 1e-10) return null;
+    const s = ((p - a[u]) * (c[v] - a[v]) - (q - a[v]) * (c[u] - a[u])) / det;
+    const t = ((b[u] - a[u]) * (q - a[v]) - (b[v] - a[v]) * (p - a[u])) / det;
+    if (s < -1e-7 || t < -1e-7 || s + t > 1 + 1e-7) return null;
+    return a[axis] + s * (b[axis] - a[axis]) + t * (c[axis] - a[axis]);
+  }
+
+  for (let face = 0; face < faces; face++) {
+    const points = [0, 1, 2].map(vertex => readVertex(face, vertex));
+    const indices = points.map(point => {
+      const key = point.join(',');
+      if (!vertices.has(key)) {
+        vertices.set(key, parent.length);
+        parent.push(parent.length);
+      }
+      return vertices.get(key);
+    });
+    for (let i = 0; i < 3; i++) {
+      const a = indices[i];
+      const b = indices[(i + 1) % 3];
+      parent[root(b)] = root(a);
+      if (holeTasks.has(taskId)) edges.add(`${Math.min(a, b)},${Math.max(a, b)}`);
+    }
+    if (taskId === 'cocktailglas' || taskId === 'zahnrad') {
+      const hit = rayHit(points, 2, x, y);
+      if (hit !== null) up.push(hit);
+    }
+    if (taskId === 'cocktailglas') {
+      const hit = rayHit(points, 0, y, rim);
+      if (hit !== null) across.push(hit);
+    }
+  }
+  const components = new Set(parent.map((_, index) => root(index))).size;
+  const walls = [];
+  for (const direction of [-1, 1]) {
+    const side = [...new Set(across.map(value => Math.round((value - x) * direction * 10000) / 10000))]
+      .filter(distance => distance > 0).sort((a, b) => a - b);
+    walls.push(side.length >= 2 ? side[1] - side[0] : 0);
+  }
+  return {
+    components,
+    throughHole: holeTasks.has(taskId) && components === 1 && vertices.size - edges.size + faces <= 0,
+    centerOpen: up.length === 0,
+    topOpen: up.length > 0 && up.every(height => height < rim) && walls.every(value => value > 0),
+    topWall: Math.min(...walls),
+  };
+}
+
+function readCode(source) {
+  return source.replace(/"(?:[^"\\]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ' ');
+}
+
+function record(evidence, key, value, limit = 8) {
+  const values = evidence[key] ??= [];
+  if (!values.includes(value) && values.length < limit) values.push(value);
+  return values.length;
+}
+
+const checks = {
+  'erstes-modell'(code, evidence, data, has) {
+    const assignment = code.match(/\bgroesse\s*=\s*(\d+(?:\.\d+)?)\s*;/);
+    const value = Number(assignment?.[1]);
+    const cube = data && /\bcube\s*\(\s*(?:size\s*=\s*)?groesse\s*\)/.test(code)
+      && dimensionsAre(data.size, [value, value, value]);
+    const experiments = cube && value !== 10 && value !== 20 && record(evidence, 'sizes', value);
+    const twenty = cube && close(value, 20);
+    return [Boolean(data), false, twenty, twenty, experiments >= 2,
+      data && dimensionsAre(data.size, [30, 10, 5])];
+  },
+  'koerper-im-raum'(code, evidence, data, has) {
+    const sphere = data && has('sphere') && has('translate');
+    const position = data?.center;
+    if (sphere) position.forEach((value, axis) => {
+      if (!close(value, 0)) evidence[`axis${axis}`] = true;
+    });
+    const moved = [0, 1, 2].every(axis => evidence[`axis${axis}`]);
+    const bodies = code.match(/\b(?:cube|sphere|cylinder|polyhedron)\s*\(/g) ?? [];
+    return [Boolean(data), moved, moved,
+      sphere && dimensionsAre(position, [20, 10, 5]),
+      data && has('cube') && dimensionsAre(data.size, [10, 10, 10]),
+      data && has('translate') && bodies.length >= 2 && (data.faces > 12 || data.size.some(value => value > 10))];
+  },
+  'boolesche-operationen'(code, evidence, data, has) {
+    const originalBodies = has('cube') && has('sphere');
+    const intersection = data && originalBodies && has('intersection');
+    const difference = data && originalBodies && has('difference');
+    const reversed = difference && code.indexOf('sphere') < code.indexOf('cube');
+    return [Boolean(data), intersection, intersection, difference, reversed,
+      data && has('difference') && has('cube') && has('cylinder') && dimensionsAre(data.size, Array(3).fill(data.size[0])) && data.throughHole];
+  },
+  polygone(code, evidence, data, has, svg) {
+    const paths = [...(svg ?? '').matchAll(/\bd="([^"]+)"/g)];
+    const vertexCount = Math.max(0, ...paths.map(([, path]) => (path.match(/[ML]\s/g) ?? []).length));
+    const polygon = has('polygon') && vertexCount >= 3;
+    const changed = polygon && record(evidence, 'outlines', paths.map(([, path]) => path.replace(/\s+/g, ' ')).join('').slice(0, 2000), 2) >= 2;
+    const points = paths[0]?.[1].match(/[ML]\s*[-+\d.eE]+,[-+\d.eE]+/g) ?? [];
+    const heights = points.map(point => -Number(point.split(',')[1]));
+    const roof = heights.length === 5 && heights.filter(y => close(y, Math.max(...heights))).length === 1;
+    return [polygon, polygon, changed, polygon && vertexCount >= 4, polygon && roof, polygon && vertexCount >= 6];
+  },
+  extrusion(code, evidence, data, has) {
+    const linear = data && has('linear_extrude');
+    if (linear && /\btwist\s*=/.test(code)) evidence.twist = true;
+    if (linear && /\bscale\s*=/.test(code)) evidence.scale = true;
+    const parameters = evidence.twist && evidence.scale;
+    return [Boolean(data), linear && !close(data.size[2], 5), parameters, parameters,
+      data && has('rotate_extrude'), data && (linear || has('rotate_extrude')) && has('polygon') && !/\[10,20\],\[0,10\]/.test(code.replace(/\s/g, ''))];
+  },
+  zahnrad(code, evidence, data, has) {
+    if (!data) return [];
+    const twelve = /\b\w+\s*=\s*12\s*;|\[\s*0\s*:\s*11\s*\]/.test(code);
+    const repeated = has('for') && has('rotate');
+    const variable = /\bfor\s*\([^)]*\[[^\]]*:\s*[a-z_]\w*/i.test(code);
+    return [
+      has('cylinder') && close(data.size[2], 5) && (/\b(?:d\s*=\s*40|r\s*=\s*20)\b/.test(code) || (close(data.size[0], 40) && close(data.size[1], 40))),
+      twelve && repeated && data.faces > 40,
+      has('difference') && data.centerOpen && /\b(?:d\s*=\s*8|r\s*=\s*4)\b/.test(code),
+      repeated && variable,
+      repeated && has('translate') && data.size[0] > 40 && data.size[1] > 40 && data.components === 1,
+    ];
+  },
+  cocktailglas(code, evidence, data, has) {
+    if (!data) return [];
+    const cylindrical = (code.match(/\bcylinder\s*\(/g) ?? []).length >= 3;
+    const profile = has('rotate_extrude') && has('polygon');
+    const hollow = (cylindrical || profile) && data.topOpen;
+    return [cylindrical || profile, hollow, data.components === 1, hollow && data.topWall >= 0.5,
+      (cylindrical || profile) && data.faces > 24];
+  },
+  schluesselanhaenger(code, evidence, data, has) {
+    if (!data) return [];
+    const polygon = has('polygon');
+    const extruded = has('linear_extrude');
+    const cut = has('difference');
+    return [polygon, polygon && /(?:\[\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\]\s*,?\s*){8}/.test(code),
+      extruded, cut && data.throughHole, cut && data.throughHole,
+      /\b(?:cube|sphere|text|circle|cylinder|polygon|linear_extrude)\s*\([^;]*;[\s\S]*\b(?:cube|sphere|text|polygon|linear_extrude)\s*\(/.test(code),
+      data.size[2] >= 2.98 && data.size[2] <= 5.02, false];
+  },
+};
+
+function checkCompiled(taskId, source, result, evidence) {
+  const check = checks[taskId];
+  if (!check) return [];
+  const code = readCode(source);
+  const data = result.stl ? measure(result.stl, taskId) : null;
+  const has = name => new RegExp(`\\b${name}\\s*\\(`).test(code);
+  return check(code, evidence, data, has, result.svg);
+}
+
+// src/course.js
+const storageKey = 'openscad-lernwerkstatt-kurs-v1';
+const byId = id => document.getElementById(id);
+
+function appendFormatted(element, text) {
+  for (const [index, part] of text.split('`').entries()) {
+    if (index % 2 === 0) {
+      element.append(part);
+    } else {
+      const code = document.createElement('code');
+      code.textContent = part;
+      element.append(code);
+    }
+  }
+}
+
+function fillList(element, entries) {
+  element.replaceChildren();
+  for (const text of entries) {
+    const item = document.createElement('li');
+    appendFormatted(item, text);
+    element.append(item);
+  }
+}
+
+function createCourse(onChangeTask) {
+  const note = byId('storage-note');
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(storageKey));
+  } catch {
+    note.textContent = 'Gespeicherte Kursdaten konnten nicht gelesen werden.';
+    note.hidden = false;
+  }
+  const drafts = new Map(tasks
+    .filter(({ id }) => typeof saved?.drafts?.[id] === 'string')
+    .map(({ id }) => [id, saved.drafts[id]]));
+  const progressByTask = new Map(tasks.map(({ id }) => {
+    const stored = saved?.milestones?.[id];
+    return [id, {
+      steps: new Set(Array.isArray(stored?.steps) ? stored.steps : []),
+      evidence: stored?.evidence && typeof stored.evidence === 'object' ? stored.evidence : {},
+    }];
+  }));
+  let index = Math.max(0, tasks.findIndex(({ id }) => id === saved?.active));
+  const current = () => tasks[index];
+  const previous = byId('previous-task');
+  const next = byId('next-task');
+  const title = byId('task-title');
+
+  function persist() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        active: current().id,
+        drafts: Object.fromEntries(drafts),
+        milestones: Object.fromEntries([...progressByTask].map(([id, { steps, evidence }]) =>
+          [id, { steps: [...steps], evidence }])),
+      }));
+      note.hidden = true;
+    } catch {
+      note.textContent = 'Der Browser konnte den Lernstand nicht dauerhaft speichern.';
+      note.hidden = false;
+    }
+  }
+
+  function renderProgress() {
+    const steps = progressByTask.get(current().id).steps;
+    for (const [index, item] of [...byId('task-steps').children].entries()) {
+      const done = steps.has(index);
+      item.dataset.complete = String(done);
+      item.firstElementChild.textContent = done ? '✓' : '○';
+      item.firstElementChild.setAttribute('aria-label', done ? 'Abgeschlossen' : 'Offen');
+    }
+    const completed = tasks.filter(task =>
+      task.steps.every((_, index) => progressByTask.get(task.id).steps.has(index))).length;
+    const progress = byId('course-progress');
+    progress.max = tasks.length;
+    progress.value = completed;
+    byId('completion-count').textContent = `${completed} von ${tasks.length} Aufgaben abgeschlossen`;
+    byId('step-progress').textContent = `${steps.size} von ${current().steps.length} Teilaufgaben erfüllt`;
+  }
+
+  function render() {
+    const task = current();
+    title.textContent = task.title;
+    byId('task-position').textContent = `Aufgabe ${index + 1} von ${tasks.length}`;
+    const kind = byId('task-kind');
+    kind.textContent = task.complex ? 'Komplexaufgabe' : 'Grundlagen';
+    kind.dataset.complex = String(Boolean(task.complex));
+    byId('task-intro').textContent = task.goals ? `Lernziele · ${task.goals}` : task.intro;
+    fillList(byId('task-steps'), task.steps);
+    for (const item of byId('task-steps').children) {
+      const marker = document.createElement('span');
+      marker.className = 'step-check';
+      marker.setAttribute('role', 'img');
+      item.prepend(marker);
+    }
+    const extra = byId('task-extra');
+    extra.hidden = !task.extra;
+    extra.textContent = task.extra ? `Zusatzaufgabe · ${task.extra}` : '';
+    const hints = byId('task-hints');
+    hints.open = false;
+    hints.hidden = !task.hints?.length && !task.example;
+    fillList(byId('hint-list'), task.hints ?? []);
+    const example = byId('hint-example');
+    example.hidden = !task.example;
+    example.firstElementChild.textContent = task.example ?? '';
+    previous.disabled = index === 0;
+    next.disabled = index === tasks.length - 1;
+    renderProgress();
+  }
+
+  function navigate(offset) {
+    const target = index + offset;
+    if (target < 0 || target >= tasks.length) return;
+    index = target;
+    persist();
+    render();
+    onChangeTask(getCode());
+    title.focus();
+  }
+
+  function getCode() {
+    return drafts.get(current().id) ?? current().startCode;
+  }
+
+  previous.addEventListener('click', () => navigate(-1));
+  next.addEventListener('click', () => navigate(1));
+  render();
+  return {
+    getCode,
+    checkCompile(source, result) {
+      const { steps, evidence } = progressByTask.get(current().id);
+      checkCompiled(current().id, source, result, evidence).forEach((passed, index) => {
+        if (passed) steps.add(index);
+      });
+      persist();
+      renderProgress();
+    },
+    recordAction(action) {
+      const steps = progressByTask.get(current().id).steps;
+      const index = ({
+        'erstes-modell': { rotate: 1 },
+        schluesselanhaenger: { export: 7 },
+      })[current().id]?.[action];
+      if (index === undefined || steps.has(index)) return;
+      steps.add(index);
+      persist();
+      renderProgress();
+    },
+    saveCode(code) {
+      drafts.set(current().id, code);
+      persist();
+    },
+    resetCode() {
+      drafts.delete(current().id);
+      persist();
+      return current().startCode;
+    },
+  };
+}
+
+// src/editor.js
+const keywords = new Set('module function if else for intersection_for let each assert echo include use'.split(' '));
+const builtins = new Set((
+  'cube sphere cylinder polyhedron square circle polygon text import surface ' +
+  'union difference intersection hull minkowski translate rotate scale resize mirror multmatrix ' +
+  'color offset projection render linear_extrude rotate_extrude children ' +
+  'abs sign sin cos tan asin acos atan atan2 floor round ceil ln log pow sqrt exp ' +
+  'min max rands norm cross concat len lookup str chr ord search version version_num is_undef'
+).split(' '));
+
+const openScad = StreamLanguage.define({
+  startState: () => ({ comment: false, delimiters: [] }),
+  copyState: state => ({ ...state, delimiters: [...state.delimiters] }),
+  token(stream, state) {
+    if (state.comment || stream.match('/*')) {
+      state.comment = true;
+      while (!stream.eol()) {
+        if (stream.match('*/')) {
+          state.comment = false;
+          break;
+        }
+        stream.next();
+      }
+      return 'blockComment';
+    }
+    if (stream.eatSpace()) return null;
+    if (stream.match('//')) {
+      stream.skipToEnd();
+      return 'lineComment';
+    }
+    if (stream.match(/"(?:[^"\\]|\\.)*"?/)) return 'string';
+    if (stream.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/i)) return 'number';
+    const word = stream.match(/^\$?[a-zA-Z_]\w*/)?.[0];
+    if (word) {
+      if (keywords.has(word)) return 'keyword';
+      if (word === 'true' || word === 'false') return 'bool';
+      if (word === 'undef') return 'atom';
+      if (builtins.has(word)) return 'variableName.function.standard';
+      return word.startsWith('$') ? 'variableName.special' : 'variableName';
+    }
+    const character = stream.next();
+    const closing = { '{': '}', '[': ']', '(': ')' }[character];
+    if (closing) state.delimiters.push(closing);
+    if (state.delimiters.at(-1) === character) state.delimiters.pop();
+    return /[+*/%<>=!&|^?:-]/.test(character) ? 'operator' : null;
+  },
+  indent({ delimiters }, textAfter, context) {
+    const closesScope = delimiters.at(-1) === textAfter.trimStart()[0];
+    return Math.max(0, delimiters.length - Number(closesScope)) * context.unit;
+  },
+});
+
+function createEditor(parent, doc, onChange) {
+  const stateFor = value => EditorState.create({
+    doc: value,
+    extensions: [
+      lineNumbers(), history(), openScad,
+      syntaxHighlighting(defaultHighlightStyle),
+      keymap.of([...defaultKeymap, ...historyKeymap]),
+      EditorView.lineWrapping,
+      indentUnit.of('  '),
+      EditorState.tabSize.of(2),
+      EditorView.contentAttributes.of({ 'aria-labelledby': 'editor-title', spellcheck: 'false' }),
+      EditorView.updateListener.of(update => {
+        if (update.docChanged) onChange();
+      }),
+    ],
+  });
+  const view = new EditorView({ parent, state: stateFor(doc) });
+  return {
+    getCode: () => view.state.doc.toString(),
+    setCode: value => view.setState(stateFor(value)),
+  };
+}
+
+// src/viewer.js
+function axisLabel(letter, color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const context = canvas.getContext('2d');
+  context.font = 'bold 44px system-ui';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.strokeStyle = '#f0f5fa';
+  context.lineWidth = 6;
+  context.strokeText(letter, 32, 34);
+  context.fillStyle = color;
+  context.fillText(letter, 32, 34);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false }));
+}
+
+function createViewer(container, onRotate) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.domElement.setAttribute('aria-label', 'Interaktives OpenSCAD-Modell');
+  container.append(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf0f5fa);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 3000);
+  camera.up.set(0, 0, 1);
+  const initialDirection = new THREE.Vector3(1, -1.5, 1.1).normalize();
+  camera.position.copy(initialDirection).multiplyScalar(110);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  let startDirection;
+  const viewDirection = () => camera.position.clone().sub(controls.target).normalize();
+  controls.addEventListener('start', () => { startDirection = viewDirection(); });
+  controls.addEventListener('end', () => {
+    if (startDirection?.angleTo(viewDirection()) > 0.015) onRotate();
+    startDirection = undefined;
+  });
+  const grid = new THREE.GridHelper(100, 20, 0x9aafbe, 0xcfdae4);
+  grid.rotation.x = Math.PI / 2;
+  grid.position.z = -0.02;
+  const axes = new THREE.AxesHelper(1);
+  const axisColors = ['#a5323d', '#21784f', '#225ca8'];
+  axes.setColors(...axisColors.map(color => new THREE.Color(color)));
+  const labels = ['X', 'Y', 'Z'].map((letter, index) => axisLabel(letter, axisColors[index]));
+  function sizeAxes(length, textSize) {
+    axes.scale.setScalar(length);
+    labels.forEach((label, index) => {
+      label.position.setComponent(index, length + textSize * 0.45);
+      label.scale.setScalar(textSize);
+    });
+  }
+  sizeAxes(22, 4);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+  keyLight.position.set(1, -2, 4);
+  scene.add(grid, axes, ...labels, keyLight, new THREE.HemisphereLight(0xf9fcff, 0x879aaf, 2));
+  const loader = new STLLoader();
+  const material = new THREE.MeshStandardMaterial({ color: 0x267dce, roughness: 0.72 });
+  const planarMaterial = new THREE.MeshBasicMaterial({ color: 0x267dce, side: THREE.DoubleSide });
+  let model;
+
+  function draw() {
+    renderer.render(scene, camera);
+  }
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = container;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    draw();
+  }
+  controls.addEventListener('change', draw);
+  new ResizeObserver(resize).observe(container);
+  controls.update();
+  resize();
+
+  function removeModel() {
+    if (!model) return;
+    scene.remove(model);
+    model.traverse(object => object.geometry?.dispose());
+    model = undefined;
+  }
+
+  function showModel(object) {
+    const { center, radius } = new THREE.Box3().setFromObject(object).getBoundingSphere(new THREE.Sphere());
+    const direction = camera.position.clone().sub(controls.target).normalize();
+    const verticalAngle = THREE.MathUtils.degToRad(camera.fov / 2);
+    const horizontalAngle = Math.atan(Math.tan(verticalAngle) * camera.aspect);
+    const distance = Math.max(radius, 0.01) * 1.12 / Math.sin(Math.min(verticalAngle, horizontalAngle));
+    const extent = Math.max(radius, center.length(), 1);
+
+    removeModel();
+    model = object;
+    scene.add(model);
+    const gridScale = Math.max(1, 10 ** Math.ceil(Math.log10(extent * 2 / 100)));
+    grid.scale.setScalar(gridScale);
+    grid.position.z = -0.02 * gridScale;
+    sizeAxes(Math.max(radius * 1.15, 0.01), Math.max(radius * 0.23, 0.002));
+    controls.target.copy(center);
+    camera.position.copy(center).addScaledVector(direction, distance);
+    camera.near = Math.max(distance / 1000, 0.00001);
+    camera.far = Math.max(distance * 100, extent * 10, 3000);
+    camera.updateProjectionMatrix();
+    controls.update();
+    draw();
+  }
+
+  return {
+    clear() {
+      removeModel();
+      grid.scale.setScalar(1);
+      grid.position.z = -0.02;
+      sizeAxes(22, 4);
+      controls.target.set(0, 0, 0);
+      camera.position.copy(initialDirection).multiplyScalar(110);
+      camera.near = 0.1;
+      camera.far = 3000;
+      camera.updateProjectionMatrix();
+      controls.update();
+      draw();
+    },
+    show(stl) {
+      showModel(new THREE.Mesh(loader.parse(stl), material));
+    },
+    showPlanar(svg) {
+      const { paths } = new SVGLoader().parse(svg);
+      const group = new THREE.Group();
+      for (const path of paths) {
+        for (const shape of SVGLoader.createShapes(path)) {
+          const geometry = new THREE.ShapeGeometry(shape);
+          group.add(new THREE.Mesh(geometry, planarMaterial));
+        }
+      }
+      if (!group.children.length) throw new Error('Das SVG enthält keine sichtbare Fläche.');
+      // OpenSCAD writes SVG with Y down. Restore model coordinates in the XY plane.
+      group.scale.y = -1;
+      showModel(group);
+    },
+  };
+}
+
+// src/main.js
+const compileButton = document.querySelector('#compile');
+const exportButton = document.querySelector('#export');
+const status = document.querySelector('#status');
+const spinner = document.querySelector('#spinner');
+const log = document.querySelector('#log');
+const modelInfo = document.querySelector('#model-info');
+const viewportMessage = document.querySelector('#viewport-message');
+const formatNumber = new Intl.NumberFormat('de-DE');
+let viewer;
+let worker;
+let pending;
+let compiled;
+
+const course = createCourse(loadTaskCode);
+const editor = createEditor(document.querySelector('#editor'), course.getCode(), () => {
+  course.saveCode(sourceCode());
+  if (!pending) setStatus('Code geändert · bereit zum Kompilieren.');
+});
+const sourceCode = () => editor.getCode();
+
+function loadTaskCode(code) {
+  if (pending) {
+    clearTimeout(pending.timeout);
+    pending = undefined;
+    worker.terminate();
+    worker = undefined;
+  }
+  editor.setCode(code);
+  compiled = undefined;
+  viewer?.clear();
+  modelInfo.textContent = '';
+  if (viewer) viewportMessage.hidden = true;
+  log.textContent = '';
+  setStatus('Bereit. Drücke auf Compile, um das Modell anzuzeigen.');
+}
+
+try {
+  viewer = createViewer(document.querySelector('#viewport'), () => {
+    if (compiled) course.recordAction('rotate');
+  });
+} catch {
+  viewportMessage.textContent = 'Die 3D-Ansicht benötigt WebGL 2. STL-Export ist weiterhin möglich.';
+  viewportMessage.hidden = false;
+}
+
+function setStatus(message, { busy = false, error = false } = {}) {
+  status.textContent = message;
+  status.parentElement.dataset.error = String(error);
+  spinner.hidden = !busy;
+  compileButton.disabled = busy;
+  exportButton.disabled = busy;
+}
+
+function fail(message, details = []) {
+  clearTimeout(pending?.timeout);
+  pending = undefined;
+  log.textContent = details.join('\n');
+  setStatus(message, { error: true });
+}
+
+function download(stl) {
+  const url = URL.createObjectURL(new Blob([stl], { type: 'model/stl' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'modell.stl';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  course.recordAction('export');
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  setStatus('STL-Download gestartet.');
+}
+
+function showExtrusionHint() {
+  setStatus('STL benötigt einen 3D-Körper. Extrudiere die Fläche zuerst mit linear_extrude() oder rotate_extrude().', { error: true });
+}
+
+function onWorkerMessage({ data }) {
+  if (!pending) return;
+  if (data.type === 'ready') {
+    setStatus('Modell wird kompiliert …', { busy: true });
+    return;
+  }
+  const { source, exporting, timeout } = pending;
+  clearTimeout(timeout);
+  pending = undefined;
+  if (exporting && source !== sourceCode()) {
+    run(true);
+    return;
+  }
+  if (data.type === 'error') {
+    fail(data.message, data.log);
+    return;
+  }
+
+  compiled = { source, stl: data.stl, planar: data.type === 'planar' };
+  if (source === sourceCode()) course.checkCompile(source, data);
+  log.textContent = data.log.join('\n') || 'Keine Compiler-Meldungen.';
+  try {
+    if (viewer) {
+      if (compiled.planar) viewer.showPlanar(data.svg);
+      else viewer.show(data.stl);
+      viewportMessage.hidden = true;
+      modelInfo.textContent = compiled.planar ? '2D-Fläche · XY-Ebene' : `${formatNumber.format(data.triangles)} Dreiecke`;
+    }
+  } catch (error) {
+    viewportMessage.textContent = `Die 3D-Ansicht konnte das Modell nicht anzeigen. ${error.message}`;
+    viewportMessage.hidden = false;
+  }
+  if (exporting) {
+    if (compiled.planar) showExtrusionHint();
+    else download(data.stl);
+  } else {
+    const message = compiled.planar ? '2D-Fläche kompiliert.' : 'Modell kompiliert.';
+    setStatus(source === sourceCode() ? message : `${message} Code inzwischen geändert.`);
+  }
+}
+
+function resetWorker(message) {
+  worker?.terminate();
+  worker = undefined;
+  fail(message);
+}
+
+function run(exporting = false) {
+  if (pending) return;
+  const source = sourceCode();
+  if (exporting && compiled?.source === source) {
+    if (compiled.planar) showExtrusionHint();
+    else download(compiled.stl);
+    return;
+  }
+
+  setStatus('OpenSCAD-WASM wird vorbereitet …', { busy: true });
+  log.textContent = '';
+  try {
+    if (!worker) {
+      const url = URL.createObjectURL(new Blob(
+        [document.getElementById('worker-source').textContent], { type: 'text/javascript' },
+      ));
+      try {
+        worker = new Worker(url, { type: 'module' });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      const activeWorker = worker;
+      worker.onmessage = event => {
+        if (worker === activeWorker) onWorkerMessage(event);
+      };
+      worker.onerror = event => {
+        if (worker === activeWorker) resetWorker(event.message || 'Der OpenSCAD-Worker konnte nicht geladen werden.');
+      };
+      worker.onmessageerror = () => {
+        if (worker === activeWorker) resetWorker('Das Compiler-Ergebnis konnte nicht gelesen werden.');
+      };
+    }
+    const timeout = setTimeout(() => resetWorker('Zeitlimit erreicht. Vereinfache das Modell und versuche es erneut.'), 120_000);
+    pending = { source, exporting, timeout };
+    worker.postMessage(source);
+  } catch (error) {
+    resetWorker(`Der OpenSCAD-Worker konnte nicht gestartet werden. ${error.message}`);
+  }
+}
+
+compileButton.addEventListener('click', () => run());
+exportButton.addEventListener('click', () => run(true));
+document.querySelector('#reset-code').addEventListener('click', () => {
+  if (window.confirm('Den Code dieser Aufgabe auf den Startcode zurücksetzen?')) {
+    loadTaskCode(course.resetCode());
+  }
+});
+setStatus('Bereit. Drücke auf Compile, um das Modell anzuzeigen.');
+    </script>
+  </body>
+</html>
